@@ -10,6 +10,7 @@ import {
 /* ── Typage minimal du Viewer API officiel de Sketchfab ─────────────────── */
 
 type SketchfabApi = {
+  start: () => void;
   addEventListener: (event: string, callback: () => void) => void;
 };
 
@@ -46,7 +47,7 @@ function loadViewerScript(): Promise<void> {
 type Phase = "loading" | "ready" | "failed";
 
 /** Délai maximal accordé à chaque modèle avant de passer au suivant. */
-const INIT_TIMEOUT_MS = 25_000;
+const INIT_TIMEOUT_MS = 12_000;
 
 /**
  * BMW M3 E30 interactive, servie par le lecteur officiel Sketchfab.
@@ -102,6 +103,13 @@ export function E30Viewer() {
 
       new window.Sketchfab(iframe).init(model.uid, {
         success: (api: SketchfabApi) => {
+          // Démarrage explicite : ne dépend pas de la prise en compte
+          // d'`autostart` selon les versions du lecteur.
+          try {
+            api.start();
+          } catch {
+            /* le lecteur peut déjà avoir démarré via autostart */
+          }
           api.addEventListener("viewerready", () => {
             if (settled || cancelled) return;
             settled = true;
