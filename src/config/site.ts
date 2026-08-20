@@ -73,25 +73,11 @@ export const googleMapsDirectionsUrl = `https://www.google.com/maps/dir/?api=1&d
 )}`;
 
 /**
- * Expérience 3D — le modèle du hero est remplaçable en changeant ce seul chemin
- * (placer le nouveau fichier .glb dans public/models/ et adapter les noms de
- * matériaux dans src/components/three/car-config.ts si nécessaire).
+ * Expérience 3D — la BMW M3 E30 du hero est servie par le lecteur officiel
+ * Sketchfab (aucun fichier 3D dans le dépôt). La liste des modèles, leur
+ * ordre de priorité et leurs crédits sont centralisés dans
+ * `src/config/sketchfab-models.ts`.
  */
-export const heroModel = {
-  path: "/models/hero-car.glb",
-  /**
-   * Modèle actuellement utilisé : « Car Concept » — modèle de DÉVELOPPEMENT
-   * de remplacement en attendant un modèle définitif choisi par le client.
-   * © 2024 Darmstadt Graphics Group GmbH — auteur Eric Chadwick.
-   * Licence CC BY 4.0 (usage commercial autorisé avec attribution).
-   * Voir THIRD_PARTY_ASSETS.md et /credits.
-   */
-  license: "CC BY 4.0",
-  title: "Car Concept",
-  author: "Eric Chadwick (Darmstadt Graphics Group GmbH)",
-  sourceUrl:
-    "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept",
-} as const;
 
 /**
  * Affichage des fiches véhicules de démonstration dans la collection.

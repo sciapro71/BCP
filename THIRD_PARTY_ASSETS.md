@@ -3,30 +3,32 @@
 Inventaire des ressources externes utilisées par le site, avec leurs licences
 et les modifications effectuées. Miroir public : page `/credits` du site.
 
-## Modèle 3D
+## Modèle 3D — BMW M3 E30 du hero (lecteur Sketchfab)
 
-### « Car Concept » — véhicule du showroom 3D (`public/models/hero-car.glb`)
+Aucun fichier 3D n'est stocké dans le dépôt : la voiture du hero est servie
+par le **Viewer API officiel de Sketchfab**
+(https://sketchfab.com/developers/viewer, script
+`https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js`), avec
+l'attribution obligatoire du lecteur conservée. Les modèles ci-dessous sont
+essayés dans l'ordre (bascule automatique en cas d'échec) ; le crédit du
+modèle réellement affiché apparaît sous la scène 3D et sur `/credits`.
+Configuration : `src/config/sketchfab-models.ts`.
 
-| Champ | Valeur |
-| --- | --- |
-| Titre | Car Concept |
-| Auteur | Eric Chadwick (modèle et textures) |
-| Copyright | © 2024 Darmstadt Graphics Group GmbH |
-| URL d'origine | https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept |
-| Fichier téléchargé | https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Assets/main/Models/CarConcept/glTF-Binary/CarConcept.glb |
-| Licence | Creative Commons Attribution 4.0 International (CC BY 4.0) — usage commercial autorisé avec attribution |
-| Modifications | Aucune sur le fichier. À l'exécution : recentrage/mise à l'échelle, changement de teinte du matériau « Paint 1 Carmine », animation du capot (`BodyHood`) sur son pivot d'origine. |
-| Statut | **Modèle de développement provisoire.** À remplacer par le modèle définitif choisi par le client (ex. Aston Martin DB5 ou Mercedes 300 SL sous licence appropriée — vérifier que la licence Sketchfab autorise l'usage commercial avant tout téléchargement). |
+| Priorité | Titre | Auteur | URL | Licence | Modifications |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [FREE] BMW M3 E30 | Martin Trafas | https://sketchfab.com/3d-models/free-bmw-m3-e30-ac3c7013434e403e8faff87948caf422 | CC Attribution 4.0 (vérifiée le 2026-08-20) | Aucune |
+| 2 | BMW M3 E30 | Artem P | https://sketchfab.com/3d-models/bmw-m3-e30-6d67d12a2abe4e119842f65e46fa2f67 | CC Attribution 4.0 (vérifiée le 2026-08-20) | Aucune |
+| 3 | LowPoly BMW E30 M3 | MrFreeman | https://sketchfab.com/3d-models/lowpoly-bmw-e30-m3-3f9a1520a68f4fcc933c5900794cd460 | CC Attribution 4.0 (vérifiée le 2026-08-20) | Aucune |
 
-Résultat de l'inspection du modèle (2026-08-20, `node scripts/inspect-glb.mjs`) :
+Un quatrième modèle proposé (`5fc8b5fe88f44df690d77a16997d4db7`) a été
+**écarté** : sa page et sa licence n'ont pas pu être vérifiées
+(règle : licence inconnue = refus).
 
-- Extensions : clearcoat, transmission, iridescence, variants, emissive strength.
-- Pièces réellement séparées avec pivots propres : portes G/D, capot
-  (`BodyHood`), hayon, roues (4 groupes), rétroviseurs, essuie-glaces, pédalier.
-- Matériaux de carrosserie : `Paint 1 Carmine` (teinte principale, clearcoat),
-  `Paint 2 Carmine` (panneaux sombres) ; variantes Pearl/Graphite via
-  `KHR_materials_variants` (non utilisées, la teinte est pilotée en direct).
-- 14 textures (512–2048 px), ~150 k sommets, fichier de 11,8 Mo.
+Historique : jusqu'au 2026-08-20, le hero utilisait le modèle de
+développement « Car Concept » (Khronos glTF Sample Assets, CC BY 4.0,
+© 2024 Darmstadt Graphics Group GmbH, auteur Eric Chadwick), stocké dans
+`public/models/hero-car.glb`. Ce fichier et le pipeline three.js associé ont
+été retirés du site.
 
 ## Typographies (Google Fonts, via `next/font`)
 
@@ -47,8 +49,8 @@ Aucune reconstruction générative. © Bourgogne Cars Prestige.
 
 ## Bibliothèques
 
-Next.js, React, three.js, @react-three/fiber, @react-three/drei, GSAP
-(licence GreenSock standard « no charge »), lucide-react, zod, resend,
-Tailwind CSS, sharp — voir `package.json`. Aucun asset distant n'est chargé à
-l'exécution (environnement 3D procédural, polices auto-hébergées par
-`next/font`).
+Next.js, React, lucide-react, zod, resend, Tailwind CSS, sharp — voir
+`package.json`. Polices auto-hébergées par `next/font`. Seule ressource
+distante chargée à l'exécution : le lecteur 3D Sketchfab du hero
+(script officiel + contenu de l'iframe), soumis aux conditions
+d'utilisation de Sketchfab.

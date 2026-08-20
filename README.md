@@ -5,8 +5,8 @@ automobile implantée à Marmagne (Saône-et-Loire, Bourgogne) depuis le
 2 janvier 2014 — automobiles sportives, de prestige et de collection.
 
 Stack : Next.js (App Router) · TypeScript strict · Tailwind CSS 4 ·
-React Three Fiber / three.js / drei · GSAP + ScrollTrigger · Zod · Resend ·
-next/image · Lucide.
+Sketchfab Viewer API (BMW M3 E30 du hero) · Zod · Resend · next/image ·
+Lucide.
 
 ---
 
@@ -29,20 +29,18 @@ Compatible Vercel sans configuration particulière (voir « Déploiement »).
 
 ```
 assets/originals/          Captures d'écran fournies par le client (INTOUCHÉES)
-public/images/             Images traitées (WebP/AVIF/JPEG) + OG + poster hero
-public/models/hero-car.glb Modèle 3D du showroom
+public/images/             Images traitées (WebP/AVIF/JPEG) + image Open Graph
 scripts/
   process-images.mjs       Recadrage/optimisation des images fournies
-  inspect-glb.mjs          Inspection d'un GLB (nodes, matériaux, textures)
   visual-test.mjs          Captures Playwright multi-viewports
 src/
   config/site.ts           ⚠️ SOURCE DE VÉRITÉ entreprise + TODO client
+  config/sketchfab-models.ts  BMW M3 E30 du hero (modèles + crédits + priorité)
   data/vehicles.ts         Inventaire (fiches de démonstration pour l'instant)
   lib/vehicles/            Schéma zod + couche d'accès (CMS-ready)
   lib/forms/               Schémas zod partagés + envoi Resend + helpers API
   components/
-    three/                 Scène R3F (voiture, caméra, éclairage, état partagé)
-    hero/                  Orchestration hero + narration au scroll (GSAP)
+    hero/                  Hero (titre + BMW M3 E30 via lecteur Sketchfab)
     vehicles/              Cartes, filtres, galerie, rotation 360°, partage
     forms/                 Contact, vente (3 étapes), recherche
     layout/, ui/           Header, footer, primitives éditoriales
@@ -87,29 +85,27 @@ interface et du schéma zod.
 
 ---
 
-## Remplacer le modèle 3D
+## La 3D du hero (BMW M3 E30 via Sketchfab)
 
-Le modèle actuel (`public/models/hero-car.glb`) est le **« Car Concept »**
-des Khronos glTF Sample Assets — © 2024 Darmstadt Graphics Group GmbH,
-auteur Eric Chadwick, licence **CC BY 4.0** (usage commercial autorisé avec
-attribution). C'est un modèle de développement provisoire.
+La voiture du hero est une **BMW M3 E30** servie par le **Viewer API
+officiel de Sketchfab** — aucun fichier 3D dans le dépôt. Trois modèles sous
+licence **CC Attribution** (vérifiée) sont configurés dans
+`src/config/sketchfab-models.ts` et essayés dans l'ordre ; si l'un échoue,
+le suivant prend le relais, et si tout échoue le hero reste entier sur son
+fond de studio (aucun écran vide, aucun message technique).
 
-Pour le remplacer :
+- Le crédit du modèle réellement affiché apparaît sous la scène et sur
+  `/credits` ; l'attribution intégrée au lecteur Sketchfab est conservée
+  (obligatoire).
+- Sur mobile, le lecteur est inerte tant que le visiteur n'a pas touché
+  « Explorer la M3 en 3D » (le défilement reste normal) ; « Revenir au
+  site » le désactive.
+- `prefers-reduced-motion` désactive l'auto-rotation et le parallaxe.
 
-1. Vérifier la licence du nouveau modèle (bannir Non-Commercial / Editorial /
-   Personal use only / provenance douteuse — jamais de modèle extrait d'un
-   jeu ni de contournement de protection).
-2. Placer le fichier en `public/models/` et mettre à jour
-   `heroModel` dans `src/config/site.ts` (chemin + crédits).
-3. Inspecter le modèle : `node scripts/inspect-glb.mjs` (adapter le chemin
-   dans le script) pour obtenir les noms de matériaux et de nœuds.
-4. Adapter `src/components/three/car-config.ts` : noms des matériaux de
-   carrosserie (`PAINT_MATERIALS`), nœud du capot (`HOOD_NODE`), et si besoin
-   les poses caméra. Le modèle est automatiquement recentré et mis à
-   l'échelle (longueur normalisée), la composition survit donc au changement.
-5. Mettre à jour `THIRD_PARTY_ASSETS.md` et la page `/credits`.
-
-Budget : GLB ≤ 15 Mo, textures ≤ 2K.
+Pour changer de modèle : ajouter/réordonner une entrée dans
+`E30_MODELS` (uid Sketchfab + titre + auteur + URL + licence **vérifiée** —
+bannir Non-Commercial / Editorial / licence inconnue), puis mettre à jour
+`THIRD_PARTY_ASSETS.md`. Rien d'autre à toucher.
 
 ---
 
@@ -169,8 +165,9 @@ les présente exclusivement comme des archives, jamais comme le stock actuel.
 - Politique de confidentialité : à faire valider (durées de conservation,
   e-mail d'exercice des droits RGPD).
 - Le wordmark/monogramme BCP est **provisoire** — pas un logo déposé.
-- Le modèle 3D provisoire doit être remplacé ou son attribution conservée
-  visible (page /credits + THIRD_PARTY_ASSETS.md) s'il est maintenu.
+- La 3D du hero est un modèle communautaire de BMW M3 E30 (CC Attribution,
+  via Sketchfab) : l'attribution doit rester visible, et le site ne doit
+  jamais laisser entendre un partenariat officiel avec BMW.
 - Textes commerciaux volontairement sans promesse invérifiable (pas de
   garantie, expertise ou certification annoncées) — à ajuster uniquement sur
   éléments fournis par le client.

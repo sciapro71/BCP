@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Section } from "@/components/ui/Section";
-import { heroModel } from "@/config/site";
+import { E30_MODELS } from "@/config/sketchfab-models";
 
 export const metadata: Metadata = {
   title: "Crédits & licences",
@@ -13,16 +13,16 @@ export const metadata: Metadata = {
 const credits = [
   {
     category: "Modèle 3D",
-    items: [
-      {
-        title: `« ${heroModel.title} » (véhicule du showroom 3D)`,
-        author: heroModel.author,
-        source: heroModel.sourceUrl,
-        license: `${heroModel.license} — https://creativecommons.org/licenses/by/4.0/`,
-        modifications:
-          "Recentrage/mise à l'échelle à l'exécution, teinte de carrosserie dynamique (matériau « Paint 1 »), animation du capot sur son pivot d'origine. Fichier non modifié sur disque. Modèle provisoire de développement, destiné à être remplacé par le modèle définitif choisi par le client.",
-      },
-    ],
+    items: E30_MODELS.map((m, i) => ({
+      title: `« ${m.title} » — BMW M3 E30 du hero${
+        i === 0 ? " (modèle prioritaire)" : ` (modèle de secours n°${i})`
+      }`,
+      author: `${m.author} — via Sketchfab`,
+      source: m.url,
+      license: `${m.license} — ${m.licenseUrl}`,
+      modifications:
+        "Aucune : le modèle est affiché tel quel dans le lecteur officiel Sketchfab (attribution du lecteur conservée). Les modèles sont essayés dans l'ordre ; un seul est affiché à la fois, son crédit exact apparaît sous la scène 3D.",
+    })),
   },
   {
     category: "Typographies",
@@ -47,10 +47,17 @@ const credits = [
     category: "Bibliothèques principales",
     items: [
       {
-        title: "Next.js, React, three.js, React Three Fiber, drei, GSAP, Lucide, Zod, Tailwind CSS",
+        title: "Next.js, React, Lucide, Zod, Tailwind CSS",
         author: "Communautés et éditeurs respectifs",
         source: "Voir package.json du projet",
-        license: "MIT / licences open source respectives (GSAP : licence standard GreenSock « no charge »)",
+        license: "MIT / licences open source respectives",
+        modifications: "Aucune",
+      },
+      {
+        title: "Sketchfab Viewer API (lecteur 3D du hero)",
+        author: "Sketchfab (Epic Games)",
+        source: "https://sketchfab.com/developers/viewer",
+        license: "Conditions d'utilisation Sketchfab — attribution du lecteur conservée",
         modifications: "Aucune",
       },
     ],

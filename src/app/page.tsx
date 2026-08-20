@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, KeySquare, Search } from "lucide-react";
-import { HeroExperience } from "@/components/hero/HeroExperience";
+import { Hero } from "@/components/hero/Hero";
 import { GaugeDivider, Section, SectionHeading } from "@/components/ui/Section";
 import { Reveal } from "@/components/ui/Reveal";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
@@ -13,7 +13,42 @@ export default function HomePage() {
 
   return (
     <>
-      <HeroExperience />
+      <Hero />
+
+      {/* ── La démarche de la maison ────────────────────────────────────── */}
+      <Section className="!pt-20 md:!pt-24">
+        <div className="grid gap-10 md:grid-cols-3">
+          {[
+            {
+              eyebrow: "01 · Design",
+              title: "Une silhouette avant tout",
+              text: "Une belle automobile se lit de profil : proportions, ligne de caisse, tension des surfaces. C'est ce regard que la maison porte sur chaque voiture qu'elle choisit.",
+            },
+            {
+              eyebrow: "02 · Mécanique",
+              title: "Ce qui se cache sous le capot",
+              text: "Une mécanique saine et documentée vaut mieux qu'un long discours. Chaque véhicule est présenté avec son historique connu, sans promesse superflue.",
+            },
+            {
+              eyebrow: "03 · Héritage",
+              title: "Des automobiles qui racontent",
+              text: "Sportives, prestige, collection : la maison s'intéresse aux automobiles qui ont quelque chose à transmettre — une époque, un savoir-faire, une émotion.",
+            },
+          ].map((c) => (
+            <Reveal key={c.eyebrow} className="reveal-fade">
+              <div className="h-full border-l border-champagne/40 pl-5 md:pl-6">
+                <p className="eyebrow">{c.eyebrow}</p>
+                <h2 className="font-display mt-3 text-2xl text-ivory">{c.title}</h2>
+                <p className="mt-4 text-sm leading-relaxed text-ivory-dim md:text-base">
+                  {c.text}
+                </p>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </Section>
+
+      <GaugeDivider />
 
       {/* ── Introduction éditoriale ─────────────────────────────────────── */}
       <Section className="!pt-24 md:!pt-32">

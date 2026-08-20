@@ -87,6 +87,37 @@ body {
   color: var(--champagne);
 }
 
+/* ── Titre du hero : BOURGOGNE / CARS PRESTIGE ─────────────────────────── */
+
+/*
+ * Le nom de la maison est l'élément dominant du hero.
+ * « BOURGOGNE » : capitales espacées, accent champagne (détail, pas de glow).
+ * « CARS PRESTIGE » : encore plus grand, interlettrage légèrement resserré.
+ * Tailles bornées par clamp() — vérifiées sans coupure à 390 px de large.
+ */
+.hero-word-a {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(1.7rem, 4.4vw, 4.6rem);
+  line-height: 0.9;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--champagne-bright);
+  white-space: nowrap;
+}
+
+.hero-word-b {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: clamp(2.7rem, 8vw, 8.5rem);
+  line-height: 0.87;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ivory);
+  white-space: nowrap;
+  margin-top: 0.08em;
+}
+
 /* ── Révélation de titres par masque ───────────────────────────────────── */
 
 /*
