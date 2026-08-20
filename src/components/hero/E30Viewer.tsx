@@ -32,7 +32,7 @@ type SketchfabApi = {
  * pour une composition aérée où le véhicule entier reste dans le cadre
  * pendant la rotation.
  */
-const CAMERA_PULLBACK = 1.22;
+const CAMERA_PULLBACK = 1.08;
 
 function frameCamera(api: SketchfabApi) {
   try {
