@@ -10,10 +10,48 @@ import {
 
 /* ── Typage minimal du Viewer API officiel de Sketchfab ─────────────────── */
 
+type Vec3 = [number, number, number];
+
 type SketchfabApi = {
   start: () => void;
   addEventListener: (event: string, callback: () => void) => void;
+  recenterCamera: (callback?: (err: unknown) => void) => void;
+  getCameraLookAt: (
+    callback: (err: unknown, camera: { position: Vec3; target: Vec3 }) => void,
+  ) => void;
+  setCameraLookAt: (
+    position: Vec3,
+    target: Vec3,
+    duration?: number,
+    callback?: (err: unknown) => void,
+  ) => void;
 };
+
+/**
+ * Cadrage de présentation : caméra recentrée sur la voiture puis reculée,
+ * pour une composition aérée où le véhicule entier reste dans le cadre
+ * pendant la rotation.
+ */
+const CAMERA_PULLBACK = 1.22;
+
+function frameCamera(api: SketchfabApi) {
+  try {
+    api.recenterCamera(() => {
+      api.getCameraLookAt((err, camera) => {
+        if (err || !camera) return;
+        const { position: p, target: t } = camera;
+        const pulledBack: Vec3 = [
+          t[0] + (p[0] - t[0]) * CAMERA_PULLBACK,
+          t[1] + (p[1] - t[1]) * CAMERA_PULLBACK,
+          t[2] + (p[2] - t[2]) * CAMERA_PULLBACK,
+        ];
+        api.setCameraLookAt(pulledBack, t, 0.8);
+      });
+    });
+  } catch {
+    /* en cas d'API partielle, on garde le cadrage par défaut du modèle */
+  }
+}
 
 type SketchfabClient = {
   init: (uid: string, options: Record<string, unknown>) => void;
@@ -178,6 +216,7 @@ export function E30Viewer() {
             if (settled || cancelled) return;
             settled = true;
             window.clearTimeout(timer);
+            frameCamera(api);
             finish(true, model);
           });
         },
@@ -186,6 +225,9 @@ export function E30Viewer() {
         // (désactivée si le visiteur préfère réduire les animations).
         autostart: 1,
         transparent: 1,
+        // Pas d'animation d'entrée : le cadrage recentré/reculé de
+        // frameCamera() s'applique dès la première image.
+        camera: 0,
         autospin: reduced ? 0 : 0.2,
         // La molette reste dédiée au défilement de la page.
         scrollwheel: 0,
