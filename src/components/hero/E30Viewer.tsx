@@ -51,17 +51,43 @@ type Phase = "idle" | "loading" | "ready" | "failed";
 const INIT_TIMEOUT_MS = 12_000;
 
 /**
+ * Garde-fou anti-plantage : « pending » est posé juste avant le chargement
+ * 3D et retiré dès que le lecteur est prêt (ou en échec propre, ou quand la
+ * page se ferme normalement). Si un appareil fragile crashe pendant le
+ * chargement, rien ne retire la marque — à la visite suivante, la 3D n'est
+ * plus lancée automatiquement (bouton à la place) : pas de boucle de
+ * plantage Safari.
+ */
+const GUARD_KEY = "bcp-hero3d-guard";
+
+function readGuardPending(): boolean {
+  try {
+    return sessionStorage.getItem(GUARD_KEY) === "pending";
+  } catch {
+    return false;
+  }
+}
+
+function setGuard(pending: boolean) {
+  try {
+    if (pending) sessionStorage.setItem(GUARD_KEY, "pending");
+    else sessionStorage.removeItem(GUARD_KEY);
+  } catch {
+    /* stockage indisponible : on continue sans garde-fou */
+  }
+}
+
+/**
  * BMW M3 E30 interactive, servie par le lecteur officiel Sketchfab.
  *
- * Sécurité mémoire mobile : sur écran tactile, RIEN n'est chargé tant que le
- * visiteur n'a pas touché « Explorer la M3 en 3D » — la page d'accueil reste
- * très légère (les WebGL lourds au chargement peuvent faire planter Safari
- * iOS sur les appareils modestes). Sur ordinateur, la scène démarre seule.
- *
- * Les modèles sont essayés dans l'ordre (le plus léger d'abord sur mobile) ;
- * un échec bascule silencieusement sur le suivant. Si tout échoue, le fond
- * de studio reste en place : jamais d'écran vide, jamais de message
- * technique pour le visiteur.
+ * - La voiture s'affiche automatiquement partout, mobile compris — sur
+ *   téléphone : modèle low-poly en priorité, textures plafonnées à 1024 px
+ *   et préchargement coupé, pour rester dans le budget mémoire de Safari.
+ * - Les modèles sont essayés dans l'ordre ; un échec bascule sur le suivant.
+ * - Si tout échoue, le fond de studio reste en place : jamais d'écran vide,
+ *   jamais de message technique.
+ * - Sur tactile, le lecteur reste inerte tant que le visiteur n'a pas touché
+ *   « Explorer la M3 en 3D » : le défilement de la page reste normal.
  */
 export function E30Viewer() {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -69,13 +95,19 @@ export function E30Viewer() {
   const [activeModel, setActiveModel] = useState<SketchfabModel | null>(null);
   const [coarsePointer, setCoarsePointer] = useState<boolean | null>(null);
   const [activated, setActivated] = useState(false);
+  const [guardBlocked, setGuardBlocked] = useState(false);
   const [touchActive, setTouchActive] = useState(false);
 
   useEffect(() => {
     const coarse = window.matchMedia("(pointer: coarse)").matches;
     setCoarsePointer(coarse);
-    // Ordinateur : démarrage automatique. Mobile : attend le geste du visiteur.
-    if (!coarse) setActivated(true);
+    if (coarse && readGuardPending()) {
+      // Un chargement 3D précédent ne s'est pas terminé (probable crash) :
+      // on n'insiste pas automatiquement, le visiteur garde le bouton.
+      setGuardBlocked(true);
+      return;
+    }
+    setActivated(true);
   }, []);
 
   useEffect(() => {
@@ -84,21 +116,38 @@ export function E30Viewer() {
     let timer = 0;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Sur mobile, le modèle low-poly passe en priorité : fluide et sobre en
-    // mémoire. Sur ordinateur, le modèle le plus détaillé d'abord.
+    // Mobile : le modèle low-poly d'abord (fluide, sobre en mémoire).
+    // Ordinateur : le modèle le plus détaillé d'abord.
     const models = coarsePointer ? [...E30_MODELS].reverse() : [...E30_MODELS];
 
     setPhase("loading");
+    setGuard(true);
+    const clearGuard = () => setGuard(false);
+    // Une navigation normale pendant le chargement ne doit pas être comptée
+    // comme un plantage (un vrai crash, lui, ne déclenche aucun événement).
+    window.addEventListener("pagehide", clearGuard);
+
+    const finish = (ok: boolean, model?: SketchfabModel) => {
+      clearGuard();
+      window.removeEventListener("pagehide", clearGuard);
+      if (cancelled) return;
+      if (ok && model) {
+        setActiveModel(model);
+        setPhase("ready");
+      } else {
+        setPhase("failed");
+      }
+    };
 
     const tryModel = (index: number) => {
       if (cancelled) return;
       if (index >= models.length) {
-        setPhase("failed");
+        finish(false);
         return;
       }
       const iframe = iframeRef.current;
       if (!iframe || !window.Sketchfab) {
-        setPhase("failed");
+        finish(false);
         return;
       }
 
@@ -129,33 +178,33 @@ export function E30Viewer() {
             if (settled || cancelled) return;
             settled = true;
             window.clearTimeout(timer);
-            setActiveModel(model);
-            setPhase("ready");
+            finish(true, model);
           });
         },
         error: next,
         // Présentation : démarrage auto, rotation lente et élégante
         // (désactivée si le visiteur préfère réduire les animations).
         autostart: 1,
-        preload: coarsePointer ? 0 : 1,
         transparent: 1,
         autospin: reduced ? 0 : 0.2,
         // La molette reste dédiée au défilement de la page.
         scrollwheel: 0,
         ui_hint: 0,
         ui_theme: "dark",
+        // Budget mémoire mobile : préchargement coupé, textures plafonnées.
+        preload: coarsePointer ? 0 : 1,
+        ...(coarsePointer ? { max_texture_size: 1024 } : {}),
       });
     };
 
     loadViewerScript()
       .then(() => tryModel(0))
-      .catch(() => {
-        if (!cancelled) setPhase("failed");
-      });
+      .catch(() => finish(false));
 
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
+      window.removeEventListener("pagehide", clearGuard);
     };
   }, [activated, coarsePointer]);
 
@@ -208,19 +257,21 @@ export function E30Viewer() {
         </div>
       ) : null}
 
-      {/* Invitation avant chargement (mobile) : présentation sobre */}
-      {coarsePointer && !activated ? (
+      {/* Garde-fou déclenché : la 3D ne se relance qu'à la demande */}
+      {guardBlocked && !activated ? (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-5 px-6 text-center">
           <p className="eyebrow">BMW M3 E30 · Showroom interactif</p>
           <p className="max-w-xs text-sm leading-relaxed text-ivory-dim">
-            Faites tourner la M3 du bout du doigt — le chargement 3D ne
-            démarre que si vous le souhaitez.
+            Faites tourner la M3 du bout du doigt — touchez le bouton pour
+            charger la scène 3D.
           </p>
           <button
             type="button"
             onClick={() => {
-              setActivated(true);
+              setGuard(false);
+              setGuardBlocked(false);
               setTouchActive(true);
+              setActivated(true);
             }}
             className="btn btn-primary !min-h-[48px]"
           >
@@ -240,7 +291,20 @@ export function E30Viewer() {
         </p>
       ) : null}
 
-      {/* Retour à la navigation normale après activation tactile */}
+      {/* Tactile : activer la manipulation au doigt */}
+      {ready && coarsePointer && !touchActive ? (
+        <div className="absolute inset-x-0 bottom-5 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setTouchActive(true)}
+            className="btn btn-outline !min-h-[44px] !px-5 !py-2.5 text-[0.7rem]"
+          >
+            <Move3d className="h-4 w-4 text-champagne" aria-hidden />
+            Explorer la M3 en 3D
+          </button>
+        </div>
+      ) : null}
+      {/* Tactile : rendre la main au défilement de la page */}
       {ready && coarsePointer && touchActive ? (
         <div className="absolute inset-x-0 top-3 flex justify-center">
           <button
@@ -250,19 +314,6 @@ export function E30Viewer() {
           >
             <Undo2 className="h-3.5 w-3.5 text-champagne" aria-hidden />
             Revenir au site
-          </button>
-        </div>
-      ) : null}
-      {/* Réactivation simple si le visiteur veut reprendre la main */}
-      {ready && coarsePointer && !touchActive ? (
-        <div className="absolute inset-x-0 bottom-5 flex justify-center">
-          <button
-            type="button"
-            onClick={() => setTouchActive(true)}
-            className="btn btn-outline !min-h-[44px] !px-5 !py-2.5 text-[0.7rem]"
-          >
-            <Move3d className="h-4 w-4 text-champagne" aria-hidden />
-            Reprendre la main
           </button>
         </div>
       ) : null}
